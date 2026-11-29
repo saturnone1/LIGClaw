@@ -177,7 +177,7 @@ Phase 0~7에서 확보한 기능을 유지하면서 LIGClaw를 실제 사내 배
 ## 의존성과 유지보수
 
 - `@cline/*`는 0.0.x exact pin을 유지하고 계약/replay 전체 통과 없이 올리지 않는다.
-- 미사용 Dify provider 하위 `@ai-sdk/provider-utils` low advisory는 실행 노출을 재확인하며 호환 upstream이 나오면 수동 갱신한다.
+- 2026-11-27 Dify → Zod 3 의존성 차단 해소: 미사용 Dify 등록·실행 코드와 직접/간접 의존성을 재현 가능한 로컬 SDK 패키지에서 제거했다. 보안 검사 예외를 추가하지 않으며 개발·배포 복원은 같은 패키지를 사용한다. [ADR 0037](adr/0037-remove-unused-dify-provider.md)을 따른다.
 - .NET, Node, MCP SDK와 Windows 지원표는 release candidate마다 공식 지원 상태를 다시 확인한다.
 - dependency 변경과 기능 변경을 같은 커밋에 섞지 않는다.
 
