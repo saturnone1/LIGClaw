@@ -9,6 +9,7 @@ permissions:
 jobs:
   policy:
     name: Policy Observation
-    uses: saturnone1/Engineering-Standards/.github/workflows/policy-observation.yml@e20af6edabc93243a0bae579d092ae4d7118595c
+    # Policy source: saturnone1/Engineering-Standards/.github/workflows/policy-observation.yml@92ae6f9d4f1c3dfe5f55eaa16025577aaa9d9dbb
+    uses: saturnone1/Engineering-Standards/.github/workflows/policy-observation.yml@92ae6f9d4f1c3dfe5f55eaa16025577aaa9d9dbb
     with:
       profile: windows-dotnet-node
