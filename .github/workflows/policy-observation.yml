@@ -1,0 +1,14 @@
+name: Engineering policy observation
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    name: Policy Observation
+    uses: saturnone1/Engineering-Standards/.github/workflows/policy-observation.yml@e20af6edabc93243a0bae579d092ae4d7118595c
+    with:
+      profile: windows-dotnet-node
