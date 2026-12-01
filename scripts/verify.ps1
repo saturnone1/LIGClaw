@@ -57,6 +57,7 @@ finally {
 
 Push-Location $repositoryRoot
 try {
+    & (Join-Path $PSScriptRoot 'test-core-boundaries.ps1')
     Invoke-Checked dotnet format LIGClaw.slnx --verify-no-changes --no-restore
     Invoke-Checked dotnet build LIGClaw.slnx --configuration Debug --artifacts-path $verifyArtifacts
     Invoke-Checked dotnet test LIGClaw.slnx --configuration Debug --no-build --artifacts-path $verifyArtifacts
