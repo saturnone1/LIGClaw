@@ -24,7 +24,8 @@
     "undici": "6.29.1",
     "@cline/llms": "$@cline/llms",
     "@cline/agents": "$@cline/agents",
-    "@cline/shared": "$@cline/shared"
+    "@cline/shared": "$@cline/shared",
+    "cross-spawn": "7.1.2"
   },
   "devDependencies": {
     "@types/node": "24.0.15",
