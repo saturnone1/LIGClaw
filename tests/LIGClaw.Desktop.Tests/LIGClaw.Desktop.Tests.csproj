@@ -27,4 +27,14 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <Target Name="WriteUiAutomationFixturePaths" AfterTargets="Build">
+    <MSBuild Projects="@(ProjectReference)" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration);ArtifactsPath=$(ArtifactsPath)">
+      <Output TaskParameter="TargetOutputs" ItemName="_UiAutomationFixtureAssemblies" />
+    </MSBuild>
+    <WriteLinesToFile File="$(TargetDir)ui-automation-fixtures.txt"
+                      Lines="@(_UiAutomationFixtureAssemblies->'%(FullPath)')"
+                      Overwrite="true" />
+  </Target>
+
 </Project>

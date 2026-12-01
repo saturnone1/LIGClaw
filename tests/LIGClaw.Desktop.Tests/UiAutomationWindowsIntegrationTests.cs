@@ -80,15 +80,10 @@ public sealed class UiAutomationWindowsIntegrationTests
 
     private static Process StartFixture(string projectName = "LIGClaw.UiAutomationFixture")
     {
-        var root = FindRepositoryRoot();
-        var executable = Path.Combine(
-            root,
-            "tests",
-            projectName,
-            "bin",
-            "Debug",
-            "net10.0-windows10.0.17763.0",
-            $"{projectName}.exe");
+        var manifest = Path.Combine(AppContext.BaseDirectory, "ui-automation-fixtures.txt");
+        var assembly = File.ReadLines(manifest).Single(path =>
+            string.Equals(Path.GetFileNameWithoutExtension(path), projectName, StringComparison.Ordinal));
+        var executable = Path.ChangeExtension(assembly, ".exe");
         return Process.Start(new ProcessStartInfo(executable) { UseShellExecute = false })
                ?? throw new InvalidOperationException("UI Automation fixture를 시작하지 못했습니다.");
     }
@@ -103,15 +98,6 @@ public sealed class UiAutomationWindowsIntegrationTests
             await Task.Delay(100);
         }
         throw new TimeoutException("UI Automation fixture 창을 찾지 못했습니다.");
-    }
-
-    private static string FindRepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "LIGClaw.slnx"))) return directory.FullName;
-        }
-        throw new DirectoryNotFoundException("LIGClaw repository root를 찾지 못했습니다.");
     }
 
     [DllImport("user32.dll", SetLastError = true)]

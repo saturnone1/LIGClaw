@@ -5,12 +5,16 @@ namespace LIGClaw.Desktop.Tests;
 public sealed class WindowsPlatformProfileTests
 {
     [Fact]
-    public void DetectsTheCurrentSupportedWindowsClient()
+    public void DetectsTheCurrentWindowsInstallation()
     {
         var profile = WindowsPlatformDetector.Detect();
 
-        Assert.True(profile.IsWorkstation);
-        Assert.True(profile.IsSupported, profile.DisplayName);
+        var productType = Microsoft.Win32.Registry.GetValue(
+            @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\ProductOptions", "ProductType", null);
+        Assert.NotNull(productType);
+        var isWorkstation = string.Equals(productType as string, "WinNT", StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(isWorkstation, profile.IsWorkstation);
+        Assert.Equal(isWorkstation && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763), profile.IsSupported);
     }
 
     [Theory]
