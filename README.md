@@ -29,7 +29,7 @@ flowchart LR
     APP --> DOM[Domain policies]
     APP --> WIN[Windows adapters<br/>tools · SQLite · credentials]
   end
-  APP <-- "JSON-RPC over Named Pipes<br/>(contracts/, 4 MiB payload cap)" --> SC[Sidecar (Node.js)<br/>agent runtime + MCP]
+  APP <-- "JSON-RPC over Named Pipes<br/>(contracts/, 4 MiB payload cap)" --> SC["Sidecar (Node.js)<br/>agent runtime + MCP"]
   SC --> LLM[(User-configured model endpoint)]
   SC --> MCP[(MCP servers)]
 ```

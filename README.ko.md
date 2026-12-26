@@ -29,7 +29,7 @@ flowchart LR
     APP --> DOM[Domain 정책]
     APP --> WIN[Windows 어댑터<br/>도구 · SQLite · 자격 증명]
   end
-  APP <-- "Named Pipe JSON-RPC<br/>(contracts/, 페이로드 4 MiB 제한)" --> SC[사이드카 (Node.js)<br/>에이전트 런타임 + MCP]
+  APP <-- "Named Pipe JSON-RPC<br/>(contracts/, 페이로드 4 MiB 제한)" --> SC["사이드카 (Node.js)<br/>에이전트 런타임 + MCP"]
   SC --> LLM[(사용자 지정 모델 엔드포인트)]
   SC --> MCP[(MCP 서버)]
 ```
