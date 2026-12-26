@@ -1,92 +1,75 @@
 # LIGClaw
 
-A local-first Windows assistant with a WPF desktop host and a Node.js
-sidecar connected through per-user, versioned JSON-RPC Named Pipes.
+[한국어](README.ko.md) · **English**
 
-The integrated development baseline is **v0.6.0**. It includes conversation,
-the resident Windows shell, approved Windows tools, local memory and
-scheduling, bounded UI Automation, and MCP integration. It is a beta, not a
-fully validated release: installation, login startup, upgrade, and removal
-on clean Windows accounts with a trusted signing chain remain external
-release gates. Windows 10 deployment support also awaits hardware validation.
+> A local-first Windows AI assistant: a WPF desktop host plus a Node.js sidecar, connected through per-user, versioned JSON-RPC over Named Pipes.
 
-The [capability audit](docs/WINDOWS_AGENT_CAPABILITY_AUDIT.md) distinguishes
-implemented, partial, planned, and follow-up functionality. The current
-priority is [release hardening and maintainability](docs/C_STAGE_PLAN.md).
+![Status](https://img.shields.io/badge/status-beta%20v0.6.0-orange)
+![.NET](https://img.shields.io/badge/.NET-10%20(WPF)-512BD4)
+![Node.js](https://img.shields.io/badge/Node.js-24-339933)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4)
 
-## Implemented scope
+The integrated baseline is **v0.6.0**, a beta rather than a fully validated release: installation, login startup, upgrade and removal on clean Windows accounts with a trusted signing chain remain external release gates, and Windows 10 deployment awaits hardware validation. The [capability audit](docs/WINDOWS_AGENT_CAPABILITY_AUDIT.md) separates implemented, partial, planned and follow-up work.
 
-- Single-instance desktop shell, tray, configurable quick-access shortcut
-  (default `Ctrl + Alt + Space`), and opt-in current-user login startup.
-- Streaming conversation, cancellation, recent conversation history, and
-  Markdown responses. Desktop owns SQLite persistence.
-- Named OpenAI-compatible model profiles and bounded fallback routing;
-  API keys are held in Windows Credential Manager. Model requests are sent
-  to the endpoint configured by the user.
-- Desktop-owned Windows tool policy, approval, bounded execution, and audit.
-  Capabilities include system diagnostics, registered applications, windows,
-  scoped files and clipboard, explicit memory, reminders, and agent jobs.
-- MCP Streamable HTTP and a fixed-ID bundled stdio sample, with exact-name
-  tool allowlists and Desktop approval for calls.
-- User-driven screen context, bounded browser/UI Automation, and opt-in
-  speech features; see the capability audit for limits and unfinished work.
+## Features
 
-Domain and Application remain independent of Windows, WPF, SQLite, Cline,
-and MCP adapters. Desktop is the final authority for external effects and
-persistence; Sidecar owns the replaceable agent runtime. Arbitrary shell
-execution and permanent deletion are not exposed as normal tools.
+- **Resident shell** — single-instance desktop app, tray icon, configurable quick-access shortcut (default `Ctrl + Alt + Space`), opt-in current-user login startup.
+- **Conversation** — streaming replies, cancellation, recent history, Markdown; SQLite persistence is owned by Desktop.
+- **Model profiles** — named OpenAI-compatible profiles with bounded fallback routing; API keys live in Windows Credential Manager and requests go only to the endpoint you configure.
+- **Governed Windows tools** — policy, approval, bounded execution and audit in Desktop: diagnostics, registered apps, windows, scoped files and clipboard, explicit memory, reminders, agent jobs. Arbitrary shell execution and permanent deletion are not exposed as normal tools.
+- **MCP** — Streamable HTTP and a bundled stdio sample, with exact-name tool allowlists and Desktop approval for each call.
+- **Context and speech** — user-driven screen context, bounded browser/UI Automation, opt-in speech features (limits in the audit).
 
-## Requirements
+## Architecture
 
-- Windows 10/11; technical minimum target is Windows 10 1809 (build 17763).
-  Supported deployment combinations are subject to the release gates above.
-- .NET SDK 10.0.103 or a later patch in that SDK feature band (`global.json`).
-- Node.js 24.
-- PowerShell 7 or Windows PowerShell 5.1.
-
-Conversation data lives under `%LOCALAPPDATA%\LIGClaw\Data\ligclaw.db`.
-API keys are stored separately in Windows Credential Manager.
-
-## Verify and run
-
-```powershell
-./scripts/verify.ps1
-./scripts/run.ps1
+```mermaid
+flowchart LR
+  subgraph Desktop["LIGClaw.Desktop (WPF)"]
+    UI[UI / tray] --> APP[Application<br/>use cases + ports]
+    APP --> DOM[Domain policies]
+    APP --> WIN[Windows adapters<br/>tools · SQLite · credentials]
+  end
+  APP <-- "JSON-RPC over Named Pipes<br/>(contracts/, 4 MiB payload cap)" --> SC[Sidecar (Node.js)<br/>agent runtime + MCP]
+  SC --> LLM[(User-configured model endpoint)]
+  SC --> MCP[(MCP servers)]
 ```
 
-Verification covers PowerShell 5.1 parsing, release evidence helpers,
-generated contract drift, TypeScript, Node tests, dependency audit, .NET
-formatting, builds, and tests. The run script builds Sidecar and opens Desktop.
-Closing the window keeps the app in the tray; use the tray menu to exit.
-
-The unused Dify provider and its Zod 3 dependency have been removed from the
-model SDK through reproducible local packages. The embedded Zod collection
-size guard is also backported into the Agents, Models and Shared SDK bundles.
-Both development and packaged production restores use those packages. See [the dependency decision](docs/adr/0037-remove-unused-dify-provider.md)
-and [vendor provenance](sidecar/vendor/README.md). The dependency audit gate
-remains enabled without advisory suppression.
-
-With no existing LIGClaw instance running, the following exercises the real
-process handshake, heartbeat, restart after a forced Sidecar kill, and cleanup:
-
-```powershell
-./scripts/smoke-sidecar.ps1
-```
-
-## Structure and documentation
+Desktop is the final authority for external effects and persistence; the sidecar owns only the replaceable agent runtime. Contract version/hash mismatches are rejected.
 
 ```text
-src/LIGClaw.Desktop       WPF composition, orchestration, and lifecycle
+src/LIGClaw.Desktop       WPF composition, orchestration, lifecycle
 src/LIGClaw.Application   use cases and ports
 src/LIGClaw.Domain        domain policies
 src/LIGClaw.Contracts     generated RPC contracts and framing
-sidecar                  Replay/Cline runtime and MCP adapters
-contracts                schema-first RPC and tool definitions
-tests                    deterministic contract, policy, and adapter tests
+sidecar                   agent runtime and MCP adapters
+contracts                 schema-first RPC and tool definitions
+tests                     deterministic contract, policy and adapter tests
 ```
 
-Start with the [handoff](docs/HANDOFF.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md),
-[design system](docs/DESIGN_SYSTEM.md), and [architecture decisions](docs/adr/).
-Contract version/hash mismatches are rejected. IPC is bounded to a 4 MiB
-payload and 8 KiB header; sensitive content is passed only through the
-approved context/resource paths documented in the capability audit.
+## Quick start
+
+```powershell
+./scripts/verify.ps1   # typecheck, tests, dependency audit, .NET format/build/test
+./scripts/run.ps1      # builds the sidecar and opens Desktop
+```
+
+Closing the window keeps the app in the tray; use the tray menu to exit. `./scripts/smoke-sidecar.ps1` exercises the real process handshake, heartbeat, restart after a forced sidecar kill, and cleanup when no LIGClaw instance is running.
+
+After changing `contracts/`, run `npm run generate --prefix sidecar` and commit both generated outputs.
+
+## Requirements
+
+- Windows 10 (1809, build 17763 minimum target) or Windows 11
+- .NET SDK 10.0.103 or a later patch in that feature band (`global.json`)
+- Node.js 24
+- PowerShell 7 or Windows PowerShell 5.1
+
+Conversation data: `%LOCALAPPDATA%\LIGClaw\Data\ligclaw.db`. API keys are stored separately in Windows Credential Manager.
+
+## Documentation
+
+[Handoff](docs/HANDOFF.md) · [Implementation plan](docs/IMPLEMENTATION_PLAN.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Architecture decisions](docs/adr/) · [Release hardening plan](docs/C_STAGE_PLAN.md). The unused Dify provider was removed from the model SDK via reproducible local packages; see the [dependency decision](docs/adr/0037-remove-unused-dify-provider.md) and [vendor provenance](sidecar/vendor/README.md).
+
+## License
+
+No license file is present in this repository, so all rights are reserved by the owner by default. Vendored and third-party packages keep their own licenses (see `sidecar/vendor/README.md`).
